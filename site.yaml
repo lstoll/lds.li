@@ -35,6 +35,9 @@ modules:
   keyset:
     path: lds.li/keyset
     git_url: https://github.com/lstoll/keyset
+  flykms:
+    path: lds.li/flykms
+    git_url: https://github.com/lstoll/flykms
 webfinger:
   "%%EMAIL%%":
     - rel: http://openid.net/specs/connect/1.0/issuer

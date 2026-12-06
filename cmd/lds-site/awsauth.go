@@ -27,7 +27,7 @@ func addAWSAuthFlags(fs *flag.FlagSet) *AWSAuthConfig {
 	c := &AWSAuthConfig{}
 	fs.StringVar(&c.Issuer, "oidc-issuer", "https://id.lds.li", "OIDC Issuer URL")
 	fs.StringVar(&c.ClientID, "oidc-client-id", "sts.amazonaws.com", "OIDC Client ID")
-	fs.StringVar(&c.ClientSecret, "oidc-client-secret", "public", "OIDC Client Secret")
+	fs.StringVar(&c.ClientSecret, "oidc-client-secret", "", "OIDC Client Secret (leave empty for public clients)")
 	fs.StringVar(&c.RoleARN, "aws-role-arn", "arn:aws:iam::041050768191:role/lstoll-admin", "AWS Role ARN")
 	fs.StringVar(&c.Region, "aws-region", "us-east-1", "AWS Region")
 	return c
@@ -44,10 +44,15 @@ func (c *AWSAuthConfig) Load(ctx context.Context) (aws.Config, error) {
 		return aws.Config{}, fmt.Errorf("discovering issuer %s: %w", c.Issuer, err)
 	}
 
+	endpoint := prov.Endpoint()
+	if c.ClientSecret == "" {
+		// Public clients send their client ID in the token request body.
+		endpoint.AuthStyle = oauth2.AuthStyleInParams
+	}
 	oa2Cfg := oauth2.Config{
 		ClientID:     c.ClientID,
 		ClientSecret: c.ClientSecret,
-		Endpoint:     prov.Endpoint(),
+		Endpoint:     endpoint,
 		Scopes:       []string{oidc.ScopeOpenID},
 	}
 	clitokCfg := clitoken.Config{
